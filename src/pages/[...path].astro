@@ -1,0 +1,167 @@
+---
+import { projects } from "../projects";
+import Brand from "../components/Brand.astro";
+import ReportsArt from "../components/ReportsArt.astro";
+import HeatingArt from "../components/HeatingArt.astro";
+import Demo from "../components/Demo.astro";
+import "../style.css";
+
+export function getStaticPaths() {
+  return [false, true].flatMap((en) =>
+    [null, ...projects].map((project) => ({
+      params: {
+        path:
+          [en ? "en" : "", project?.slug].filter(Boolean).join("/") ||
+          undefined,
+      },
+      props: { en, project },
+    })),
+  );
+}
+interface Props {
+  en: boolean;
+  project: (typeof projects)[number] | null;
+}
+const { project, en } = Astro.props;
+const n = en ? 1 : 0;
+const home = en ? "/en/" : "/";
+const alt = (en ? "/" : "/en/") + (project ? project.slug + "/" : "");
+const title =
+  project?.title ??
+  (en ? "Turning ideas into software" : "Aus Ideen wird Software");
+const description =
+  project?.description[n] ??
+  (en
+    ? "My projects start with an idea or a practical need and grow into custom applications, extensions and automations. Here I share what I build and how it takes shape."
+    : "Was mit einer Idee oder einem konkreten Bedarf beginnt, entwickelt sich zu individuellen Anwendungen, Erweiterungen und Automatisierungen. Hier gebe ich Einblicke in meine Projekte und deren Entwicklung.");
+---
+
+<!doctype html>
+<html lang={en ? "en" : "de"}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · nkfire</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" />
+    <link
+      rel="alternate"
+      hreflang={en ? "de" : "en"}
+      href={new URL(alt, Astro.site)}
+    />
+    <script is:inline>
+      try {
+        document.documentElement.classList.toggle(
+          "dark",
+          localStorage.getItem("theme") === "dark" ||
+            (!localStorage.getItem("theme") &&
+              matchMedia("(prefers-color-scheme: dark)").matches),
+        );
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <nav>
+      <Brand home={home} />
+      <a href="https://github.com/nkfire">GitHub ↗</a>
+      <a id="lang" href={alt} aria-label={en ? "Deutsch" : "English"}>
+        {en ? "DE" : "EN"}
+      </a>
+      <button id="theme" aria-label={en ? "Dark mode" : "Dunkelmodus"}>
+        <svg width="20" height="20" viewBox="0 0 20 20">
+          <circle
+            cx="10"
+            cy="10"
+            r="8"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.7"
+          />
+          <path d="M10 2a8 8 0 0 0 0 16Z" fill="currentColor" />
+        </svg>
+      </button>
+    </nav>
+    <main>
+      {!project ? (
+        <>
+          <header>
+            <small>
+              {en ? "My software projects" : "Meine Softwareprojekte"}
+            </small>
+            <h1>
+              {title}
+              <i>.</i>
+            </h1>
+            <p>{description}</p>
+          </header>
+          <section>
+            {projects.map((p) => (
+              <article>
+                {p.slug === "rescue-reports" ? (
+                  <ReportsArt en={en} />
+                ) : (
+                  <HeatingArt en={en} />
+                )}
+                <aside>
+                  <code>{p.category[n]}</code>
+                  <h2>{p.title}</h2>
+                  <p>{p.description[n]}</p>
+                  <div class="row">
+                    <a class="cta" href={home + p.slug + "/"}>
+                      {en ? "Explore project" : "Zum Projekt"} →
+                    </a>
+                    <a href={home + p.slug + "/#demo"}>
+                      {en ? "Try demo" : "Zur Demo"} ↓
+                    </a>
+                  </div>
+                </aside>
+              </article>
+            ))}
+          </section>
+        </>
+      ) : (
+        <div class="feature">
+          <a class="back" href={home}>
+            ← {en ? "All projects" : "Alle Projekte"}
+          </a>
+          <header>
+            <small>{project.category[n]}</small>
+            <h1>
+              {title}
+              <i>.</i>
+            </h1>
+            <p>{project.intro[n]}</p>
+          </header>
+          <Demo en={en} reports={project.slug === "rescue-reports"} />
+          <h2>{project.heading[n]}</h2>
+          <p>{project.body[n]}</p>
+          {project.source && (
+            <a class="cta" href={project.source + "#readme"}>
+              {en ? "Source and setup" : "Quellcode und Einrichtung"} ↗
+            </a>
+          )}
+        </div>
+      )}
+    </main>
+    <footer>
+      <span>© nkfire</span>
+      {project ? (
+        <a href={home}>{en ? "Projects" : "Projekte"} ↑</a>
+      ) : (
+        <span>{en ? "Demos with sample data" : "Demos mit Beispieldaten"}</span>
+      )}
+    </footer>
+    <script>
+      const theme = document.querySelector<HTMLButtonElement>("#theme")!;
+      const root = document.documentElement;
+      theme.ariaPressed = String(root.classList.contains("dark"));
+      theme.onclick = () => {
+        const dark = root.classList.toggle("dark");
+        theme.ariaPressed = String(dark);
+        try {
+          localStorage.setItem("theme", dark ? "dark" : "light");
+        } catch {}
+      };
+    </script>
+  </body>
+</html>

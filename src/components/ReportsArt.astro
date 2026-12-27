@@ -1,0 +1,72 @@
+---
+interface Props {
+  en: boolean;
+}
+const { en } = Astro.props;
+---
+
+<svg viewBox="0 0 540 235" role="img" aria-label="Rescue Reports">
+  <defs>
+    <pattern
+      id="map"
+      width="157"
+      height="100"
+      patternTransform="rotate(-23)"
+      patternUnits="userSpaceOnUse"
+    >
+      <rect width="157" height="100" fill="#f3d9c8" />
+      <path
+        stroke="#fff4e8"
+        fill="none"
+        stroke-width="6"
+        d="M0 0H157V100H0ZM64 0V100M64 44H157"
+      />
+      <path
+        stroke="#e9c5af"
+        stroke-width="10"
+        stroke-dasharray="17 6 10 5"
+        d="M15 12V86M46 10V82M76 17H148M76 63H146"
+      />
+    </pattern>
+  </defs>
+  <rect width="540" height="235" fill="url(#map)" />
+  <path
+    d="M-20 174Q95 233 168 140T410 116T568 25"
+    fill="none"
+    stroke="#b1cdd0"
+    stroke-width="32"
+  />
+  <path
+    d="M-20 14L155 120L289 62L550 200"
+    stroke="#fffcf4"
+    stroke-width="17"
+    fill="none"
+  />
+  <path
+    d="M88 79L155 120L289 62L401 121"
+    stroke="#ec4822"
+    stroke-width="5"
+    stroke-dasharray="9 5"
+    fill="none"
+  />
+  <circle cx="401" cy="121" r="60" fill="#ff481c22" stroke="#ff522c" />
+  <circle cx="401" cy="121" r="39" fill="#ff481c33" />
+  <path
+    fill="#f4461a"
+    d="M401 124Q367 91 367 74a34 34 0 1 1 68 0Q435 91 401 124"
+  />
+  <path
+    fill="white"
+    d="M401 51C409 65 395 68 409 76L414 65C432 99 379 103 387 76L394 66Q394 77 400 74Q395 64 401 51"
+  />
+  <rect x="28" y="119" width="258" height="91" rx="13" fill="#212321" />
+  <text x="46" y="146" fill="#ffa68c" font-size="13" font-weight="700">
+    {en ? "INCIDENT  /  024" : "EINSATZ  /  024"}
+  </text>
+  <text x="46" y="173" font-size="21" font-weight="700" fill="white">
+    {en ? "Garage fire" : "Garagenbrand"}
+  </text>
+  <text x="46" y="195" fill="#ddd" font-size="14">
+    14:32 · Musterstadt
+  </text>
+</svg>

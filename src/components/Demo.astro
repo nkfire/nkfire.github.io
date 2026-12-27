@@ -1,0 +1,124 @@
+---
+interface Props {
+  en: boolean;
+  reports: boolean;
+}
+const { en, reports } = Astro.props;
+const calls = [
+  [
+    "fire",
+    "024",
+    "14:32",
+    en ? "Garage fire" : "Garagenbrand",
+    "HLF 20, TLF 4000",
+    en ? "Two crews extinguished the fire." : "Zwei Trupps löschten den Brand.",
+  ],
+  [
+    "help",
+    "023",
+    "10:17",
+    en ? "Fallen tree" : "Baum auf Fahrbahn",
+    "HLF 20",
+    en ? "Crews cleared the road." : "Die Feuerwehr räumte die Straße.",
+  ],
+  [
+    "fire",
+    "022",
+    "06:45",
+    en ? "Dumpster fire" : "Containerbrand",
+    "LF 10",
+    en
+      ? "Crews extinguished the dumpster fire."
+      : "Die Einsatzkräfte löschten den Container.",
+  ],
+];
+---
+
+<div class="box" id="demo">
+  <small>{en ? "Interactive demo" : "Interaktive Demo"}</small>
+  {reports ? (
+    <>
+      <h2>{en ? "Incidents in Musterstadt" : "Einsätze in Musterstadt"}</h2>
+      <p>
+        {en
+          ? "Select a fictional call to see the report and vehicles."
+          : "Öffne einen der fiktiven Einsätze für den Bericht und die Fahrzeugliste."}
+      </p>
+      <select id="filter" aria-label={en ? "Incident type" : "Einsatzart"}>
+        <option value="">{en ? "All incidents" : "Alle Einsatzarten"}</option>
+        <option value="fire">{en ? "Fire" : "Brand"}</option>
+        <option value="help">
+          {en ? "Technical rescue" : "Hilfeleistung"}
+        </option>
+      </select>
+      {calls.map(([type, id, time, title, trucks, body]) => (
+        <details data-type={type}>
+          <summary>
+            {id} · {title}
+          </summary>
+          <p>{time} · Musterstadt</p>
+          {body}
+          <p>
+            {en ? "Vehicles" : "Fahrzeuge"} · {trucks}
+          </p>
+        </details>
+      ))}
+    </>
+  ) : (
+    <>
+      <h2>{en ? "Living room" : "Wohnzimmer"}</h2>
+      <p>
+        {en
+          ? "Target 21 °C. Move the sliders to see how this simplified model responds. It runs locally and uses no real heating data."
+          : "Zieltemperatur 21 °C. Mit den Reglern kannst du ein vereinfachtes Rechenbeispiel ausprobieren. Es läuft lokal und nutzt keine echten Heizungsdaten."}
+      </p>
+      <label>
+        {en ? "Outdoor temperature" : "Außentemperatur"} · <b id="out"></b>
+        <input id="outside" type="range" min="-15" max="20" value="2" />
+      </label>
+      <label>
+        {en ? "Room temperature" : "Raumtemperatur"} · <b id="temp"></b>
+        <input id="room" type="range" min="16" max="24" step="0.1" value="20" />
+      </label>
+      <small>{en ? "Target flow temperature" : "Vorlaufsollwert"}</small>
+      <output for="outside room"></output>
+      <p id="need"></p>
+    </>
+  )}
+</div>
+<script>
+  const filter = document.querySelector<HTMLSelectElement>("#filter");
+  if (filter) {
+    filter.onchange = () =>
+      document
+        .querySelectorAll<HTMLElement>("details[data-type]")
+        .forEach((item) => {
+          item.hidden = !!filter.value && item.dataset.type !== filter.value;
+        });
+  } else {
+    const outside = document.querySelector<HTMLInputElement>("#outside")!;
+    const room = document.querySelector<HTMLInputElement>("#room")!;
+    const lang = document.documentElement.lang;
+    function update() {
+      const a = outside.valueAsNumber,
+        r = room.valueAsNumber,
+        d = Math.max(0, 21 - r);
+      document.querySelector("#out")!.textContent =
+        a.toLocaleString(lang) + " °C";
+      document.querySelector("#temp")!.textContent =
+        r.toLocaleString(lang) + " °C";
+      document.querySelector("output")!.textContent = d
+        ? Math.min(60, Math.round(30 + (20 - a) * 0.65 + 4 * d)) + " °C"
+        : lang === "en"
+          ? "Heating off"
+          : "Heizung aus";
+      document.querySelector("#need")!.textContent =
+        (lang === "en" ? "Heat demand" : "Wärmebedarf") +
+        " · " +
+        Math.min(100, Math.round(d * (45 - a))) +
+        " %";
+    }
+    outside.oninput = room.oninput = update;
+    update();
+  }
+</script>
