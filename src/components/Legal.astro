@@ -1,0 +1,121 @@
+---
+interface Props {
+  en: boolean;
+  privacy: boolean;
+  title: string;
+  home: string;
+}
+const { en, privacy, title, home } = Astro.props;
+const t = (de: string, eng: string) => (en ? eng : de);
+---
+
+<div class="feature legal">
+  <a href={home} class="back">
+    ← {t("Zur Startseite", "Home")}
+  </a>
+  <header>
+    <small>{t("Entwurf", "Draft")}</small>
+    <h1>
+      {title}
+      <i>.</i>
+    </h1>
+  </header>
+  {privacy ? (
+    <>
+      <h2>{t("Wer ist verantwortlich?", "Who is responsible?")}</h2>
+      <p>
+        {t(
+          "Name und Kontaktdaten findest du im",
+          "The site operator’s contact details are in the",
+        )}{" "}
+        <a href={home + (en ? "legal-notice/" : "impressum/")}>
+          {t("Impressum", "legal notice")}
+        </a>
+        .
+      </p>
+      <h2>{t("Abruf der Website", "Visiting the website")}</h2>
+      <p>
+        {t(
+          "Die Online-Version ist für GitHub Pages vorgesehen. Beim Abruf erhält GitHub technische Verbindungsdaten und speichert die IP-Adresse für Sicherheitszwecke. Mein Interesse ist, die Website zuverlässig bereitzustellen und Missbrauch zu verhindern. Als Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO vorgesehen.",
+          "The online site is intended for GitHub Pages. GitHub receives technical connection data and logs IP addresses for security. My interest is to serve this site reliably and prevent misuse. The proposed legal basis is Article 6(1)(f) GDPR.",
+        )}
+      </p>
+      <p>
+        {t(
+          "GitHub kann Daten auch in den USA verarbeiten. Weitere Angaben zu Empfängern, Übermittlungen und Aufbewahrung findest du bei GitHub.",
+          "GitHub may process data in the US. GitHub provides more information about recipients, international transfers and retention.",
+        )}{" "}
+        <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">
+          GitHub Pages ↗
+        </a>{" "}
+        ·{" "}
+        <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
+          {t("Datenschutzerklärung von GitHub", "GitHub privacy statement")} ↗
+        </a>
+      </p>
+      <h2>{t("Farbschema und Demos", "Appearance and demos")}</h2>
+      <p>
+        {t(
+          "Die Website übernimmt zunächst das Farbschema deines Geräts. Wenn du es umstellst, merkt sich dein Browser die Auswahl im lokalen Speicher unter „theme“. Sie bleibt dort, bis du sie überschreibst oder die Websitedaten löschst.",
+          "The site initially follows your device’s colour scheme. If you change it, your browser saves the choice in local storage under “theme” until you change it again or clear site data.",
+        )}
+      </p>
+      <p>
+        {t(
+          "Die Demos verarbeiten Suchbegriffe, Filter und Temperaturen nur in deinem Browser. Die Website verwendet keine eigenen Analyse- oder Werbedienste. Die Versionsabfrage erfolgt beim Erstellen der Website. Externe Links führen erst beim Anklicken zum jeweiligen Anbieter.",
+          "Search queries, filters and temperature changes stay in your browser. This site uses no analytics or advertising services. Version checks run when the site is built. External links take you to the provider when you follow them.",
+        )}
+      </p>
+      <h2>{t("Kontakt per E-Mail", "Email enquiries")}</h2>
+      <p>
+        {t(
+          "Wenn du mir schreibst, nutze ich deine Adresse und deine Nachricht zur Beantwortung deiner Anfrage. Vorgesehene Grundlage ist mein berechtigtes Interesse an der Kommunikation nach Art. 6 Abs. 1 lit. f DSGVO. Nach Abschluss lösche ich die Korrespondenz, soweit keine Aufbewahrungspflichten bestehen.",
+          "If you email me, I use your address and message to reply. The proposed basis is my legitimate interest in responding under Article 6(1)(f) GDPR. I delete the correspondence once the matter is resolved, subject to statutory retention duties.",
+        )}
+      </p>
+      <h2>{t("Deine Rechte", "Your rights")}</h2>
+      <p>
+        {t(
+          "Je nach Voraussetzung kannst du Auskunft, Berichtigung, Löschung, Einschränkung und Datenübertragbarkeit verlangen. Bei einer Verarbeitung aufgrund berechtigter Interessen kannst du aus Gründen deiner besonderen Situation widersprechen. Du kannst dich bei einer Datenschutzaufsichtsbehörde beschweren.",
+          "Depending on the circumstances, you may request access, correction, erasure, restriction and data portability. You can object to processing based on legitimate interests for reasons relating to your particular situation. You may lodge a complaint with a data protection authority.",
+        )}
+      </p>
+      <p class="pending">
+        {t(
+          "Vor Veröffentlichung prüfen: Betreiber, Hostingvertrag, Speicherfristen, Drittlandübermittlung, E-Mail-Anbieter und Rechtsgrundlagen einschließlich lokaler Speicherung.",
+          "Before launch, verify the operator, hosting agreement, retention periods, international transfers, email provider and legal bases including local storage.",
+        )}
+      </p>
+    </>
+  ) : (
+    <>
+      <h2>{t("Betreiber dieser Website", "Site operator")}</h2>
+      <address>
+        {t("[Vor- und Nachname]", "[Full name]")}
+        <br />
+        {t("[Straße und Hausnummer]", "[Street and number]")}
+        <br />
+        {t("[Postleitzahl und Ort]", "[Postcode and city]")}
+        <br />
+        {t("[Land]", "[Country]")}
+      </address>
+      <h2>{t("Kontakt", "Contact")}</h2>
+      <p>{t("[E-Mail-Adresse]", "[Email address]")}</p>
+      <p>
+        {t(
+          "[Weitere direkte Kontaktmöglichkeit]",
+          "[Additional direct contact method]",
+        )}
+      </p>
+      <p class="pending">
+        {t(
+          "Vor Veröffentlichung die Platzhalter ersetzen und prüfen, welche weiteren Angaben für dieses Angebot erforderlich sind.",
+          "Replace the placeholders and check which additional disclosures apply before publication.",
+        )}
+      </p>
+      <a href={home + (en ? "privacy/" : "datenschutz/")}>
+        {t("Zum Datenschutz", "Privacy notice")} →
+      </a>
+    </>
+  )}
+</div>

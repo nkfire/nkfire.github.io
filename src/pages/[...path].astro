@@ -1,4 +1,5 @@
 ---
+import Legal from "../components/Legal.astro";
 import ProjectInfo from "../components/ProjectInfo.astro";
 import { projects } from "../projects";
 import Brand from "../components/Brand.astro";
@@ -9,28 +10,61 @@ import "../style.css";
 
 export function getStaticPaths() {
   return [false, true].flatMap((en) =>
-    [null, ...projects].map((project) => ({
-      params: {
-        path:
-          [en ? "en" : "", project?.slug].filter(Boolean).join("/") ||
-          undefined,
-      },
-      props: { en, project },
-    })),
+    [null, ...projects]
+      .map((project) => ({
+        params: {
+          path:
+            [en ? "en" : "", project?.slug].filter(Boolean).join("/") ||
+            undefined,
+        },
+        props: { en, project, legal: "" },
+      }))
+      .concat(
+        ["notice", "privacy"].map((legal, i) => ({
+          params: {
+            path: en
+              ? ["en/legal-notice", "en/privacy"][i]
+              : ["impressum", "datenschutz"][i],
+          },
+          props: { en, project: null, legal },
+        })),
+      ),
   );
 }
 interface Props {
+  legal: string;
   en: boolean;
   project: (typeof projects)[number] | null;
 }
-const { project, en } = Astro.props;
+const { project, en, legal } = Astro.props;
 const n = en ? 1 : 0;
 const home = en ? "/en/" : "/";
-const alt = (en ? "/" : "/en/") + (project ? project.slug + "/" : "");
+const legalTitle =
+  legal === "notice"
+    ? en
+      ? "Legal notice"
+      : "Impressum"
+    : legal === "privacy"
+      ? en
+        ? "Privacy"
+        : "Datenschutz"
+      : null;
+const alt =
+  legal === "notice"
+    ? en
+      ? "/impressum/"
+      : "/en/legal-notice/"
+    : legal === "privacy"
+      ? en
+        ? "/datenschutz/"
+        : "/en/privacy/"
+      : (en ? "/" : "/en/") + (project ? project.slug + "/" : "");
 const title =
+  legalTitle ??
   project?.title ??
   (en ? "Turning ideas into software" : "Aus Ideen wird Software");
 const description =
+  legalTitle ??
   project?.description[n] ??
   (en
     ? "My projects start with an idea or a practical need and grow into custom applications, extensions and automations. Here I share what I build and how it takes shape."
@@ -62,9 +96,27 @@ const description =
     </script>
   </head>
   <body>
-    <nav>
+    <nav aria-label={en ? "Main navigation" : "Hauptnavigation"}>
       <Brand home={home} />
-      <a href="https://github.com/nkfire">GitHub ↗</a>
+      <button id="toggle" aria-expanded="false" aria-controls="links">
+        {en ? "Menu" : "Menü"} <span aria-hidden="true">⌄</span>
+      </button>
+      <div id="links">
+        <a href={home} aria-current={!legal && !project ? "page" : undefined}>
+          {en ? "Overview" : "Übersicht"}
+        </a>
+        {projects.map((p) => (
+          <a
+            href={home + p.slug + "/"}
+            aria-current={
+              project === p || project?.slug === p.slug ? "page" : undefined
+            }
+          >
+            {p.title}
+          </a>
+        ))}
+        <a href="https://github.com/nkfire">GitHub ↗</a>
+      </div>
       <a id="lang" href={alt} aria-label={en ? "Deutsch" : "English"}>
         {en ? "DE" : "EN"}
       </a>
@@ -83,7 +135,14 @@ const description =
       </button>
     </nav>
     <main>
-      {!project ? (
+      {legalTitle ? (
+        <Legal
+          title={legalTitle}
+          en={en}
+          privacy={legal === "privacy"}
+          home={home}
+        />
+      ) : !project ? (
         <>
           <header>
             <small>
@@ -147,13 +206,41 @@ const description =
     </main>
     <footer>
       <span>© nkfire</span>
-      {project ? (
-        <a href={home}>{en ? "Projects" : "Projekte"} ↑</a>
-      ) : (
-        <span>{en ? "Demos with sample data" : "Demos mit Beispieldaten"}</span>
-      )}
+      <a href={home + (en ? "legal-notice/" : "impressum/")}>
+        {en ? "Legal notice" : "Impressum"}
+      </a>
+      <a href={home + (en ? "privacy/" : "datenschutz/")}>
+        {en ? "Privacy" : "Datenschutz"}
+      </a>
     </footer>
     <script>
+      const toggle = document.querySelector<HTMLButtonElement>("#toggle")!;
+      const nav = toggle.closest("nav")!;
+      const close = () => toggle.setAttribute("aria-expanded", "false");
+      toggle.onclick = () =>
+        toggle.setAttribute(
+          "aria-expanded",
+          String(toggle.getAttribute("aria-expanded") !== "true"),
+        );
+      nav.onkeydown = (e) => {
+        if (
+          e.key === "Escape" &&
+          toggle.getAttribute("aria-expanded") === "true"
+        ) {
+          close();
+          toggle.focus();
+        }
+      };
+      nav.onfocusout = (e) => {
+        if (!nav.contains(e.relatedTarget as Node)) close();
+      };
+      document.onclick = (e) => {
+        if (
+          !nav.contains(e.target as Node) ||
+          (e.target as Element).closest("a")
+        )
+          close();
+      };
       const theme = document.querySelector<HTMLButtonElement>("#theme")!;
       const root = document.documentElement;
       theme.ariaPressed = String(root.classList.contains("dark"));
