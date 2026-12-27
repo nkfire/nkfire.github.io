@@ -180,27 +180,56 @@ const description =
           </section>
         </>
       ) : (
-        <div class="feature">
+        <div class="feature project" data-project={project.slug}>
           <a class="back" href={home}>
             ← {en ? "All projects" : "Alle Projekte"}
           </a>
-          <header>
-            <small>{project.category[n]}</small>
-            <h1>
-              {title}
-              <i>.</i>
-            </h1>
-            <p>{project.intro[n]}</p>
+          <header class="mast">
+            <div>
+              <small>{project.category[n]}</small>
+              <h1>
+                {title}
+                <i>.</i>
+              </h1>
+              <p>{project.intro[n]}</p>
+              <div class="shortcuts">
+                <a class="cta" href="#demo">
+                  {en ? "Try demo" : "Demo ausprobieren"} ↓
+                </a>
+                <a href="#setup">Installation ↓</a>
+              </div>
+            </div>
+            <div class="visual" aria-hidden="true">
+              {project.slug === "rescue-reports" ? (
+                <ReportsArt en={en} />
+              ) : (
+                <HeatingArt en={en} />
+              )}
+            </div>
           </header>
-          <Demo en={en} reports={project.slug === "rescue-reports"} />
-          <ProjectInfo en={en} slug={project.slug} />
-          <h2>{project.heading[n]}</h2>
-          <p>{project.body[n]}</p>
-          {project.source && (
-            <a class="cta" href={project.source + "#readme"}>
-              {en ? "Source and setup" : "Quellcode und Einrichtung"} ↗
-            </a>
-          )}
+          <div class="workspace">
+            <Demo en={en} reports={project.slug === "rescue-reports"} />
+            <div class="guide" id="setup">
+              <ProjectInfo en={en} slug={project.slug} />
+              <h2>{project.heading[n]}</h2>
+              <p>{project.body[n]}</p>
+              {project.source && (
+                <a class="cta" href={project.source + "#readme"}>
+                  {en ? "Source and setup" : "Quellcode und Einrichtung"} ↗
+                </a>
+              )}
+            </div>
+          </div>
+          <div class="more">
+            {projects
+              .filter((p) => p.slug !== project.slug)
+              .map((p) => (
+                <a href={home + p.slug + "/"}>
+                  <small>{en ? "Next project" : "Weiteres Projekt"}</small>
+                  <span>{p.title} →</span>
+                </a>
+              ))}
+          </div>
         </div>
       )}
     </main>

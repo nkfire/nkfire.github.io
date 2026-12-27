@@ -17,6 +17,11 @@ const profiles = en
     ? "Change the profile or open a window. This simplified example uses fictional values and has no connection to a heating system."
     : "Wechsle das Profil oder öffne ein Fenster. Dieses vereinfachte Modell nutzt fiktive Werte und ist mit keiner Heizung verbunden."}
 </p>
+<div class="examples">
+  <button id="morning">{en ? "Cold morning" : "Kalter Morgen"}</button>
+  <button id="air">{en ? "Air the living room" : "Wohnzimmer lüften"}</button>
+  <button id="away">{en ? "At work" : "Bei der Arbeit"}</button>
+</div>
 <form id="heating">
   <div class="controls">
     <label>
@@ -42,6 +47,7 @@ const profiles = en
       <output id="need"></output>
     </div>
   </div>
+  <p id="reason"></p>
   {rooms.map((room, i) => (
     <div class="zone">
       <div class="row">
@@ -91,6 +97,7 @@ const profiles = en
       const a = outside.valueAsNumber;
       document.querySelector("#out")!.textContent = fmt(a);
       let gap = 0;
+      let keyRooms: string[] = [];
       document.querySelectorAll<HTMLElement>(".zone").forEach((el, i) => {
         const r =
           el.querySelector<HTMLInputElement>("[type=range]")!.valueAsNumber;
@@ -98,6 +105,9 @@ const profiles = en
           el.querySelector<HTMLInputElement>("[type=checkbox]")!.checked;
         const target = targets[profile.selectedIndex][i];
         const diff = paused ? 0 : Math.max(0, target - r);
+        if (diff > gap) keyRooms = [];
+        if (diff > 0 && diff >= gap)
+          keyRooms.push(el.querySelector(".row b")!.textContent!);
         gap = Math.max(gap, diff);
         el.querySelector(".actual")!.textContent = fmt(r);
         el.querySelector(".target")!.textContent = fmt(target);
@@ -114,6 +124,14 @@ const profiles = en
               : "Soll erreicht";
         el.dataset.active = String(diff > 0);
       });
+      document.querySelector("#reason")!.textContent = gap
+        ? (en ? "Largest shortfall in " : "Größte Abweichung in ") +
+          keyRooms.join(", ") +
+          " · " +
+          fmt(Math.round(gap * 10) / 10)
+        : en
+          ? "No active room needs heat."
+          : "Kein aktiver Raum benötigt Wärme.";
       document.querySelector("#flow")!.textContent = gap
         ? fmt(Math.min(60, Math.round(30 + (20 - a) * 0.65 + 4 * gap)))
         : en
@@ -122,6 +140,23 @@ const profiles = en
       document.querySelector("#need")!.textContent =
         Math.min(100, Math.round(gap * (45 - a))) + " %";
     }
+    const presets = [
+      { id: "morning", air: -5, rooms: [19, 18, 18], profile: 0 },
+      { id: "air", air: 2, rooms: [17, 20.5, 18], profile: 0 },
+      { id: "away", air: 2, rooms: [19, 18, 18], profile: 1 },
+    ];
+    for (const example of presets)
+      document.getElementById(example.id)!.onclick = () => {
+        profile.selectedIndex = example.profile;
+        outside.valueAsNumber = example.air;
+        heating.querySelectorAll<HTMLElement>(".zone").forEach((el, i) => {
+          el.querySelector<HTMLInputElement>("[type=range]")!.valueAsNumber =
+            example.rooms[i];
+          el.querySelector<HTMLInputElement>("[type=checkbox]")!.checked =
+            example.id === "air" && i === 0;
+        });
+        update();
+      };
     heating.oninput = update;
     heating.onreset = () => setTimeout(update, 0);
     update();

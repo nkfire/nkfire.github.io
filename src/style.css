@@ -657,3 +657,148 @@ footer span {
     font-size: 13px;
   }
 }
+.feature.project {
+  max-width: none;
+  --accent: #fa5832;
+}
+.project[data-project="adaptive-heating-control"] {
+  --accent: #168bb4;
+}
+.project small:before {
+  background: var(--accent);
+}
+.project i {
+  color: var(--accent);
+}
+.project .mast,
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 55px);
+  align-items: start;
+}
+.project .mast {
+  align-items: center;
+  padding: 32px 0 42px;
+}
+.mast h1 {
+  font-size: clamp(38px, 4.4vw, 60px);
+  text-wrap: balance;
+}
+.mast p {
+  font-size: 17px;
+}
+.visual svg {
+  display: block;
+  width: 100%;
+  border-radius: 18px;
+}
+.shortcuts,
+.examples {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+.shortcuts .cta,
+.workspace .box,
+.guide .info {
+  margin-top: 0;
+}
+.workspace {
+  padding: 36px 0;
+  border-top: 1px solid var(--line);
+}
+.workspace .box {
+  padding: clamp(16px, 2.1vw, 30px);
+}
+#demo,
+#setup {
+  scroll-margin: 20px;
+}
+.guide {
+  overflow-wrap: anywhere;
+}
+.guide .info h2 {
+  line-height: 1.28;
+}
+.guide .info h2 span {
+  display: inline-block;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: 600 15px monospace;
+  padding: 4px 8px;
+  vertical-align: middle;
+}
+.guide summary {
+  padding: 3px 0;
+}
+.guide .info ol {
+  list-style: decimal;
+  padding-left: 23px;
+}
+.guide li::marker {
+  font-weight: bold;
+  color: var(--accent);
+}
+.examples button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 13px;
+  padding: 10px 12px;
+}
+.examples button:hover,
+.examples button[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+}
+#reason {
+  font-size: 14px;
+  margin: 12px 0 24px;
+}
+.more a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  font-size: clamp(19px, 2vw, 26px);
+  letter-spacing: -0.04em;
+}
+@media (max-width: 980px) {
+  .project .mast,
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .feature.project {
+    max-width: 760px;
+  }
+  .visual {
+    display: none;
+  }
+  .project .mast {
+    padding: 22px 0;
+  }
+  .workspace {
+    padding: 12px 0 32px;
+    border-top: 0;
+  }
+}
+@media (max-width: 420px) {
+  .shortcuts a {
+    font-size: 13px;
+    padding: 11px 8px;
+  }
+  .examples button {
+    padding: 9px;
+  }
+  .mast h1 {
+    font-size: 35px;
+  }
+}

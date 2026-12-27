@@ -131,6 +131,11 @@ const years = [...new Set(calls.map((c) => c[0].slice(0, 4)))];
     ? "Filter the fictional reports and open an incident to see which crews attended."
     : "Filtere die fiktiven Berichte und öffne einen Einsatz, um die beteiligten Wehren zu sehen."}
 </p>
+<div class="examples">
+  <button id="garage">{en ? "Garage fire" : "Garagenbrand"}</button>
+  <button id="joint">{en ? "Joint responses" : "Gemeinsame Einsätze"}</button>
+  <button id="fires">{en ? "Fires in 2026" : "Brände 2026"}</button>
+</div>
 <form id="searchCalls" class="controls">
   <label class="wide">
     {en ? "Search" : "Suche"}
@@ -232,12 +237,16 @@ const years = [...new Set(calls.map((c) => c[0].slice(0, 4)))];
       document.querySelectorAll<HTMLDetailsElement>("details[data-kind]"),
     );
     const en = document.documentElement.lang === "en";
+    const joint = document.getElementById("joint")!;
+    joint.setAttribute("aria-pressed", "false");
     function apply() {
       const counts = [0, 0, 0];
       const q = field("query").trim().toLowerCase();
       for (const row of rows) {
         const d = row.dataset;
         row.hidden = !!(
+          (joint.getAttribute("aria-pressed") === "true" &&
+            !d.stations!.includes("|")) ||
           (field("year") && d.year !== field("year")) ||
           (field("station") &&
             !d.stations!.split("|").includes(field("station"))) ||
@@ -277,9 +286,33 @@ const years = [...new Set(calls.map((c) => c[0].slice(0, 4)))];
           "%)"
         : "var(--line)";
     }
+    joint.onclick = () => {
+      joint.setAttribute(
+        "aria-pressed",
+        String(joint.getAttribute("aria-pressed") !== "true"),
+      );
+      apply();
+    };
+    document.getElementById("garage")!.onclick = () => {
+      document.getElementById("clearCalls")!.click();
+      form.querySelector<HTMLInputElement>("#query")!.value = "024/2026";
+      apply();
+      const match = rows.find((row) => !row.hidden);
+      if (match) {
+        match.open = true;
+        match.scrollIntoView({ block: "nearest" });
+      }
+    };
+    document.getElementById("fires")!.onclick = () => {
+      document.getElementById("clearCalls")!.click();
+      form.querySelector<HTMLSelectElement>("#year")!.value = "2026";
+      form.querySelector<HTMLSelectElement>("#filter")!.selectedIndex = 1;
+      apply();
+    };
     form.onsubmit = (e) => e.preventDefault();
     form.oninput = apply;
     document.querySelector<HTMLButtonElement>("#clearCalls")!.onclick = () => {
+      joint.setAttribute("aria-pressed", "false");
       form.reset();
       rows.forEach((row) => (row.open = false));
       apply();
