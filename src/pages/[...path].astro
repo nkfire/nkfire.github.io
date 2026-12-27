@@ -1,4 +1,5 @@
 ---
+import ProjectInfo from "../components/ProjectInfo.astro";
 import { projects } from "../projects";
 import Brand from "../components/Brand.astro";
 import ReportsArt from "../components/ReportsArt.astro";
@@ -133,6 +134,7 @@ const description =
             <p>{project.intro[n]}</p>
           </header>
           <Demo en={en} reports={project.slug === "rescue-reports"} />
+          <ProjectInfo en={en} slug={project.slug} />
           <h2>{project.heading[n]}</h2>
           <p>{project.body[n]}</p>
           {project.source && (

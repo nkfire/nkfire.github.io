@@ -1,0 +1,162 @@
+---
+import { heating, rescue } from "../versions";
+interface Props {
+  en: boolean;
+  slug: string;
+}
+const { en, slug } = Astro.props;
+const rr = slug === "rescue-reports";
+const t = (de: string, eng: string) => (en ? eng : de);
+const live = rr ? rescue : heating;
+const version = live ?? (rr ? "1.2.0" : "0.13.0");
+const label = live
+  ? rr
+    ? "GitHub · main"
+    : t("Projektstand", "Project version")
+  : t("Dokumentierter Stand", "Documented snapshot");
+const history = rr
+  ? [
+      [
+        "1.2.0",
+        t(
+          "31. August 2026 · Einsatzkarten, erweiterte Suche, Bildnachweise und eine Galerie mit Touch-Bedienung.",
+          "31 August 2026 · Incident cards, extended search, photo credits and a touch-enabled gallery.",
+        ),
+      ],
+    ]
+  : [
+      [
+        "0.13.0",
+        t(
+          "Optionale Korrektur der Raumtemperaturvorgabe und Überwachung der Heizfreigabe.",
+          "Optional room setpoint correction and monitoring of heating permissions.",
+        ),
+      ],
+      [
+        "0.12.0",
+        t("Dashboard zur Heizungsanalyse.", "Heating analysis dashboard."),
+      ],
+      [
+        "0.11.3",
+        t(
+          "Diagnose für ESP-Anforderungen und die Aktualität der Messwerte.",
+          "Diagnostics for ESP requests and the age of sensor readings.",
+        ),
+      ],
+    ];
+const caption = rr
+  ? t(
+      "Einsatz 024 mit zugeordneten Fahrzeugen und zwei Ortswehren.",
+      "Incident 024 with responding vehicles from two stations.",
+    )
+  : t(
+      "Komfortprofil mit geöffnetem Schlafzimmerfenster.",
+      "Comfort profile with the bedroom window open.",
+    );
+---
+
+<div class="info">
+  <small>{label}</small>
+  <h2>
+    {rr ? "Rescue Reports" : "Adaptive Heating Control"} <span>v{version}</span>
+  </h2>
+  {!rr && (
+    <p>
+      {t(
+        "Die Integration ist privat. Die Demo funktioniert ohne Zugriff auf das Installationspaket.",
+        "The integration is private. The demo works without the installation package.",
+      )}
+    </p>
+  )}
+  <details open>
+    <summary>
+      {t("Voraussetzungen und Installation", "Requirements and installation")}
+    </summary>
+    {rr ? (
+      <>
+        <p>
+          {t(
+            "Für Version 1.2.0 gelten TYPO3 12.4.20 bis 12.4.x, 13.x oder 14.x und PHP 8.2 bis 8.x. Beachte zusätzlich die PHP-Anforderungen deiner TYPO3-Version.",
+            "Version 1.2.0 supports TYPO3 12.4.20 through 12.4.x, 13.x or 14.x and PHP 8.2 through 8.x. Also check the PHP requirements of your TYPO3 version.",
+          )}
+        </p>
+        <ol>
+          <li>
+            {t(
+              "Lade den Quellcode aus dem öffentlichen Repository und entpacke ihn.",
+              "Download the source from the public repository and extract it.",
+            )}
+          </li>
+          <li>
+            {t(
+              "Bei einer klassischen TYPO3-Installation ohne Composer gehört der Ordner mit ext_emconf.php nach",
+              "For a classic TYPO3 installation without Composer, place the folder containing ext_emconf.php in",
+            )}{" "}
+            <kbd>typo3conf/ext/rescue_reports/</kbd>.
+          </li>
+          <li>
+            {t(
+              "Aktiviere die Erweiterung im Backend und prüfe das Datenbankschema. Die weiteren Schritte findest du unter „Einrichtung in TYPO3“.",
+              "Activate the extension in the backend and check the database schema. Continue with “Setting up TYPO3” below.",
+            )}
+          </li>
+        </ol>
+        <a href="https://github.com/nkfire/rescue_reports/archive/refs/heads/main.zip">
+          {t("Quellcode von main", "Source from main")} (ZIP) ↓
+        </a>
+      </>
+    ) : (
+      <>
+        <p>
+          {t(
+            "Du benötigst Home Assistant mit Zugriff auf das Konfigurationsverzeichnis und eine Temperaturquelle je Raum. Kalender und Anwesenheit sind optional.",
+            "You need Home Assistant with access to its configuration directory and a temperature source for each room. Calendar and presence data are optional.",
+          )}
+        </p>
+        <ol>
+          <li>
+            {t(
+              "Wenn dir das Paket vorliegt, entpacke es und kopiere den vollständigen Integrationsordner nach",
+              "If you have the package, extract it and copy the full integration folder to",
+            )}{" "}
+            <kbd>/config/custom_components/adaptive_heating/</kbd>.
+          </li>
+          <li>
+            {t(
+              "Starte Home Assistant neu. Öffne Einstellungen → Geräte & Dienste → Integration hinzufügen und suche nach „Adaptive Heizungssteuerung“.",
+              "Restart Home Assistant. Open Settings → Devices & services → Add integration and search for “Adaptive Heizungssteuerung”.",
+            )}
+          </li>
+          <li>
+            {t(
+              "Lege einen Raum an, ordne die Sensoren zu und prüfe zunächst die virtuellen Sollwerte.",
+              "Create a room, assign sensors and check the virtual targets first.",
+            )}
+          </li>
+        </ol>
+      </>
+    )}
+  </details>
+  <details class="history">
+    <summary>{t("Versionshistorie", "Version history")}</summary>
+    {history.map(([v, note]) => (
+      <p>
+        <b>v{v}</b> · {note}
+      </p>
+    ))}
+    {rr && (
+      <a href="https://github.com/nkfire/rescue_reports/blob/main/CHANGELOG.md">
+        {t("Änderungsprotokoll auf GitHub", "Changelog on GitHub")} ↗
+      </a>
+    )}
+  </details>
+  <details class="shot">
+    <summary>{t("Screenshot der Demo", "Demo screenshot")}</summary>
+    <p>{caption}</p>
+    <img
+      src={"/" + slug + "-" + (en ? "en" : "de") + ".png"}
+      alt={caption}
+      loading="lazy"
+    />
+  </details>
+</div>
