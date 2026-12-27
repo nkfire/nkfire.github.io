@@ -1,0 +1,289 @@
+---
+interface Props {
+  en: boolean;
+}
+const { en } = Astro.props;
+const kinds = en
+  ? ["Fire", "Technical rescue", "False alarm"]
+  : ["Brand", "Hilfeleistung", "Fehlalarm"];
+const stations = ["Musterstadt", "Westfeld", "Auenberg"];
+const calls = [
+  [
+    "2026-12-19",
+    "024",
+    "14:32",
+    "16:04",
+    0,
+    "Lindenweg",
+    "Garagenbrand",
+    "Garage fire",
+    "Zwei Trupps löschten den Brand. Die Nachbargebäude blieben unbeschädigt.",
+    "Two crews extinguished the fire. Nearby buildings were unaffected.",
+    [
+      [0, "ELW 1, HLF 20"],
+      [1, "TLF 4000"],
+    ],
+  ],
+  [
+    "2026-11-08",
+    "023",
+    "10:17",
+    "10:51",
+    1,
+    "Kreisstraße 4",
+    "Baum auf Fahrbahn",
+    "Fallen tree",
+    "Nach einer Sturmböe versperrte ein Baum beide Fahrspuren. Die Feuerwehr räumte die Straße.",
+    "A fallen tree blocked both lanes after a storm. Crews cleared the road.",
+    [[2, "LF 10"]],
+  ],
+  [
+    "2026-10-02",
+    "022",
+    "06:45",
+    "07:06",
+    0,
+    "Am Markt",
+    "Containerbrand",
+    "Dumpster fire",
+    "Die Feuerwehr löschte einen brennenden Papiercontainer.",
+    "Crews extinguished a burning paper container.",
+    [[0, "HLF 20"]],
+  ],
+  [
+    "2026-07-14",
+    "017",
+    "22:03",
+    "22:34",
+    2,
+    "Schulstraße",
+    "Brandmeldeanlage",
+    "Fire alarm",
+    "Wasserdampf löste den Melder in der Schulküche aus.",
+    "Steam triggered the alarm in the school kitchen.",
+    [
+      [1, "LF 20"],
+      [0, "DLK 23/12"],
+    ],
+  ],
+  [
+    "2026-04-03",
+    "009",
+    "12:26",
+    "13:43",
+    1,
+    "Mühlweg",
+    "Wasser im Keller",
+    "Flooded basement",
+    "Nach Starkregen pumpten die Einsatzkräfte einen Keller leer.",
+    "Crews pumped out a basement after heavy rain.",
+    [
+      [2, "LF 10"],
+      [1, "LF 20"],
+    ],
+  ],
+  [
+    "2025-12-31",
+    "031",
+    "23:54",
+    "00:38",
+    0,
+    "Parkweg",
+    "Heckenbrand",
+    "Hedge fire",
+    "Die Feuerwehr verhinderte ein Übergreifen auf das Gartenhaus.",
+    "Crews kept the fire from spreading to a shed.",
+    [[1, "TLF 4000"]],
+  ],
+  [
+    "2025-08-21",
+    "020",
+    "09:04",
+    "09:42",
+    1,
+    "Bahnhofstraße",
+    "Ölspur",
+    "Oil spill",
+    "Die Einsatzkräfte nahmen ausgelaufenes Öl mit Bindemittel auf.",
+    "Crews used absorbent to clean up spilled oil.",
+    [[0, "HLF 20"]],
+  ],
+  [
+    "2025-03-16",
+    "006",
+    "17:11",
+    "17:36",
+    2,
+    "Feldweg",
+    "Rauchentwicklung",
+    "Smoke sighting",
+    "Bei der Erkundung stellte sich der vermeintliche Rauch als Staubwolke heraus.",
+    "Crews identified the reported smoke as a cloud of dust.",
+    [[2, "LF 10"]],
+  ],
+] as const;
+const years = [...new Set(calls.map((c) => c[0].slice(0, 4)))];
+---
+
+<h2>{en ? "Incidents in Musterstadt" : "Einsätze in Musterstadt"}</h2>
+<p>
+  {en
+    ? "Filter the fictional reports and open an incident to see which crews attended."
+    : "Filtere die fiktiven Berichte und öffne einen Einsatz, um die beteiligten Wehren zu sehen."}
+</p>
+<form id="searchCalls" class="controls">
+  <label class="wide">
+    {en ? "Search" : "Suche"}
+    <input
+      type="search"
+      id="query"
+      placeholder={
+        en ? "Report, street, number …" : "Bericht, Straße, Nummer …"
+      }
+    />
+  </label>
+  {[
+    [en ? "Year" : "Jahr", years, "year"],
+    [en ? "Station" : "Ortsfeuerwehr", stations, "station"],
+    [en ? "Incident type" : "Einsatzart", kinds, "filter"],
+  ].map(([label, choices, id]) => (
+    <label>
+      {label}
+      <select id={String(id)}>
+        <option value="">{en ? "All" : "Alle"}</option>
+        {(choices as string[]).map((c) => (
+          <option>{c}</option>
+        ))}
+      </select>
+    </label>
+  ))}
+</form>
+<div class="breakdown">
+  <div id="pie" aria-hidden="true"></div>
+  <div>
+    <strong role="status" id="count"></strong>
+    <div class="legend">
+      {kinds.map((k) => (
+        <span>
+          {k} <b class="amount"></b>
+        </span>
+      ))}
+    </div>
+  </div>
+  <button id="clearCalls">{en ? "Reset" : "Zurücksetzen"}</button>
+</div>
+<p id="empty" hidden>
+  {en
+    ? "No results. Try fewer filters."
+    : "Keine Treffer. Entferne einen Filter oder ändere den Suchbegriff."}
+</p>
+{years.map((year) => (
+  <div class="group">
+    <h3>{year}</h3>
+    {calls
+      .filter((c) => c[0].startsWith(year))
+      .map(
+        ([date, id, start, end, type, place, de, eng, body, report, units]) => (
+          <details
+            data-year={year}
+            data-stations={units.map(([i]) => stations[i]).join("|")}
+            data-kind={kinds[type]}
+            data-index={type}
+          >
+            <summary>
+              <span class="call">
+                <span>
+                  <code>
+                    {id}/{year}
+                  </code>{" "}
+                  ·{" "}
+                  {new Date(date + "T12:00Z").toLocaleDateString(
+                    en ? "en-GB" : "de-DE",
+                    { timeZone: "UTC" },
+                  )}{" "}
+                  · {start}
+                </span>
+                <b>{en ? eng : de}</b>
+                {place}
+              </span>
+              <span class="tag">{kinds[type]}</span>
+            </summary>
+            <p>
+              {en ? "Response" : "Einsatzzeit"} · {start} – {end}
+              {end < start ? " (+1)" : ""}
+            </p>
+            <p>{en ? report : body}</p>
+            {units.map(([i, vehicles]) => (
+              <p>
+                <b>{stations[i]}</b> · {vehicles}
+              </p>
+            ))}
+          </details>
+        ),
+      )}
+  </div>
+))}
+<script>
+  const form = document.querySelector<HTMLFormElement>("#searchCalls");
+  if (form) {
+    const field = (id: string) =>
+      form.querySelector<HTMLInputElement | HTMLSelectElement>("#" + id)!.value;
+    const rows = Array.from(
+      document.querySelectorAll<HTMLDetailsElement>("details[data-kind]"),
+    );
+    const en = document.documentElement.lang === "en";
+    function apply() {
+      const counts = [0, 0, 0];
+      const q = field("query").trim().toLowerCase();
+      for (const row of rows) {
+        const d = row.dataset;
+        row.hidden = !!(
+          (field("year") && d.year !== field("year")) ||
+          (field("station") &&
+            !d.stations!.split("|").includes(field("station"))) ||
+          (field("filter") && field("filter") !== d.kind) ||
+          !row.textContent!.toLowerCase().includes(q)
+        );
+        if (!row.hidden) counts[Number(d.index)]++;
+      }
+      document
+        .querySelectorAll<HTMLElement>(".group")
+        .forEach((g) => (g.hidden = !g.querySelector("details:not([hidden])")));
+      const total = counts.reduce((a, b) => a + b, 0);
+      document.querySelector("#count")!.textContent =
+        total +
+        (en
+          ? total === 1
+            ? " incident"
+            : " incidents"
+          : total === 1
+            ? " Einsatz"
+            : " Einsätze");
+      document.querySelector<HTMLElement>("#empty")!.hidden = total > 0;
+      document
+        .querySelectorAll(".amount")
+        .forEach((el, i) => (el.textContent = String(counts[i])));
+      const a = (100 * counts[0]) / (total || 1),
+        b = (100 * (counts[0] + counts[1])) / (total || 1);
+      document.querySelector<HTMLElement>("#pie")!.style.background = total
+        ? "conic-gradient(#fa5832 0 " +
+          a +
+          "%,#2685bf " +
+          a +
+          "% " +
+          b +
+          "%,#d89d23 " +
+          b +
+          "%)"
+        : "var(--line)";
+    }
+    form.onsubmit = (e) => e.preventDefault();
+    form.oninput = apply;
+    document.querySelector<HTMLButtonElement>("#clearCalls")!.onclick = () => {
+      form.reset();
+      rows.forEach((row) => (row.open = false));
+      apply();
+    };
+    apply();
+  }
+</script>

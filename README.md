@@ -12,7 +12,7 @@ Node.js 24 verwenden. Mit `npm ci` installieren und mit `npm run dev` starten.
 - `src/projects.ts` enthält Projektdaten in der Reihenfolge Deutsch, Englisch.
 - `src/pages/[...path].astro` erzeugt die Startseite und die Projektseiten in beiden Sprachen.
 - Bei neuen Projekten die Zuordnung für Grafik und Demo ergänzen.
-- `src/components/Demo.astro` verwendet ausschließlich Beispieldaten. Die simulierte Heizkurve dient der Illustration.
+- Die Demos in `Incidents.astro` und `Heating.astro` verwenden ausschließlich Beispieldaten. Die simulierte Heizkurve dient der Illustration.
 - Der Farbmodus folgt zunächst dem System. Eine manuelle Auswahl bleibt im Browser gespeichert.
 
 ## Veröffentlichung
