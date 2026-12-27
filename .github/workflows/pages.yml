@@ -21,6 +21,17 @@ jobs:
       - run: npm run build
         env:
           HEATING_VERSION: ${{ vars.HEATING_VERSION }}
+      - name: Bundle offline preview
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        run: python3 scripts/preview.py
+      - name: Upload offline preview
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        uses: actions/upload-artifact@v7
+        with:
+          name: nkfire-vorschau
+          path: preview/nkfire-vorschau.html
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
